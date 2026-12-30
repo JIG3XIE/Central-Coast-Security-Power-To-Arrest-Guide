@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BSIS Power to Arrest — Live PDF &amp; Study Suite</title>
+  <style>
+    :root {
+      --bg:#0b1120; --surface:#121c31; --surface-2:#192642; --text:#f1f5f9; --muted:#cbd5e1;
+      --border:#293b5e; --accent:#f59e0b; --accent-soft:rgba(245,158,11,.14);
+      --sky:#38bdf8; --emerald:#34d399; --rose:#fb7185;
+    }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+    .layout { display:grid; grid-template-columns:260px 1fr; min-height:100vh; }
+    aside { background:var(--surface); border-right:1px solid var(--border); padding:18px 12px; position:sticky; top:0; height:100vh; overflow-y:auto; }
+    .brand { font-size:.72rem; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); }
+    .brand-title { font-size:1.05rem; font-weight:700; margin:4px 0 12px; padding-bottom:10px; border-bottom:1px solid var(--border); }
+    .nav-summary { font-size:.78rem; color:var(--muted); background:var(--surface-2); border:1px solid var(--border); border-radius:9px; padding:9px 11px; margin-bottom:10px; display:flex; justify-content:space-between; }
+    .nav-summary strong { color:var(--emerald); }
+    .nav-link { display:flex; justify-content:space-between; align-items:center; padding:7px 10px; margin-bottom:3px; border-radius:8px; color:var(--muted); text-decoration:none; font-size:.83rem; cursor:pointer; }
+    .nav-link:hover { background:var(--surface-2); color:var(--text); }
+    .nav-link.active { background:var(--accent-soft); border-left:3px solid var(--accent); color:#fef3c7; font-weight:700; }
+    .mock-nav-btn { margin-top:12px; border:1px solid rgba(245,158,11,.45); background:var(--accent-soft); color:#fde68a; font-weight:700; }
+    .prog-pill { font-size:.7rem; padding:2px 7px; border-radius:999px; background:var(--surface-2); color:var(--muted); }
+    .prog-pill.pass { background:rgba(52,211,153,.22); color:#6ee7b7; }
+    main { padding:20px 28px 80px; max-width:1100px; }
+    .top-controls { position:sticky; top:10px; z-index:40; display:flex; flex-wrap:wrap; gap:8px; align-items:center; background:rgba(18,28,49,.96); backdrop-filter:blur(8px); border:1px solid var(--border); border-radius:12px; padding:10px 14px; margin-bottom:14px; }
+    .icon-btn { background:var(--surface-2); color:var(--text); border:1px solid var(--border); border-radius:10px; min-width:72px; height:50px; padding:4px 10px; display:inline-flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; cursor:pointer; white-space:nowrap; }
+    .icon-btn:hover { border-color:var(--accent); color:var(--accent); }
+    .icon-btn .ico { font-size:.95rem; line-height:1; }
+    .icon-btn .ico-lbl { font-size:.64rem; font-weight:700; color:var(--muted); line-height:1; }
+    .tts-status { font-size:.82rem; color:var(--muted); margin-left:4px; }
+    .config-wrap { margin-left:auto; position:relative; z-index:60; }
+    .config-menu { display:none; position:absolute; right:0; top:56px; width:275px; background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:14px; box-shadow:0 14px 32px rgba(0,0,0,.45); z-index:70; }
+    .config-menu.open { display:flex; flex-direction:column; gap:12px; }
+    .cfg-row { display:flex; flex-direction:column; gap:6px; font-size:.84rem; color:var(--muted); }
+    .cfg-actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .btn { background:var(--surface-2); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:7px 11px; font-size:.82rem; cursor:pointer; }
+    .btn:hover { border-color:var(--accent); }
+    .btn-accent { background:var(--accent); color:#0b1120; border:none; font-weight:700; }
+    .page-bar { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; background:var(--surface-2); border:1px solid var(--border); border-radius:12px; padding:10px 14px; margin-bottom:14px; }
+    .page-bar-title { font-size:.9rem; font-weight:700; color:#e2e8f0; }
+    .page-bar-actions { display:flex; gap:8px; align-items:center; }
+    .page-input { width:64px; padding:6px 8px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-size:.85rem; text-align:center; }
+    .pdf-stage { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:16px; display:flex; flex-direction:column; align-items:center; }
+    .pdf-notice { width:100%; background:var(--surface-2); border:1px dashed var(--border); border-radius:10px; padding:12px 14px; margin-bottom:14px; font-size:.88rem; color:var(--muted); display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; }
+    .pdf-page-wrap { position:relative; box-shadow:0 12px 32px rgba(0,0,0,.45); background:#fff; border-radius:6px; overflow:hidden; max-width:100%; }
+    #pdfCanvas { display:block; max-width:100%; height:auto; }
+    .textLayer { position:absolute; inset:0; overflow:hidden; opacity:0.25; line-height:1.0; }
+    .textLayer span { color:transparent; position:absolute; white-space:pre; cursor:pointer; transform-origin:0% 0%; }
+    .textLayer span.tts-active { background:rgba(245,158,11,.85) !important; color:#0b1120 !important; border-radius:3px; opacity:1; }
+    .q-box, .exam-panel { display:none; background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:20px 24px; margin-bottom:18px; }
+    .q-box.open, .exam-panel.open { display:block; }
+    .exam-panel { border:2px solid var(--accent); }
+    .q-header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px; }
+    .q-card { background:var(--surface-2); border:1px solid var(--border); border-radius:12px; padding:14px 18px; margin-bottom:12px; }
+    .q-prompt { font-weight:600; margin-bottom:8px; }
+    .q-opt { display:flex; align-items:flex-start; gap:10px; padding:6px 8px; cursor:pointer; font-size:.93rem; }
+    .q-fb { margin-top:6px; font-size:.86rem; font-weight:600; }
+    .q-fb.ok { color:#6ee7b7; } .q-fb.bad { color:#fda4af; }
+    .q-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+    @media (max-width:900px) { .layout { grid-template-columns:1fr; } aside { position:static; height:auto; } main { padding:14px; } }
+  </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+</head>
+<body>
+  <div class="layout">
+    <aside>
+      <div class="brand">BSIS · GitHub Pages</div>
+      <div class="brand-title">Power to Arrest &amp; Force</div>
+      <div class="nav-summary" id="overallProgress"><span>Quiz Accuracy</span><strong>0/13 graded</strong></div>
+      <a class="nav-link active" href="#pdf" onclick="event.preventDefault(); showView('pdf');"><span>Live PDF Reader</span><span class="prog-pill">PDF</span></a>
+      <a class="nav-link" href="#a1" onclick="event.preventDefault(); jumpToSection('a1', 16);"><span>A1 · Roles</span><span class="prog-pill" data-sid="a1">0/5</span></a>
+      <a class="nav-link" href="#a2" onclick="event.preventDefault(); jumpToSection('a2', 24);"><span>A2 · Arrests</span><span class="prog-pill" data-sid="a2">0/5</span></a>
+      <a class="nav-link" href="#b1" onclick="event.preventDefault(); jumpToSection('b1', 40);"><span>B1 · Legal</span><span class="prog-pill" data-sid="b1">0/3</span></a>
+      <a class="nav-link" href="#b2" onclick="event.preventDefault(); jumpToSection('b2', 45);"><span>B2 · Reasonable</span><span class="prog-pill" data-sid="b2">0/5</span></a>
+      <a class="nav-link" href="#b3" onclick="event.preventDefault(); jumpToSection('b3', 52);"><span>B3 · Intercede</span><span class="prog-pill" data-sid="b3">0/4</span></a>
+      <a class="nav-link" href="#b4" onclick="event.preventDefault(); jumpToSection('b4', 54);"><span>B4 · Reporting</span><span class="prog-pill" data-sid="b4">0/4</span></a>
+      <a class="nav-link" href="#b5" onclick="event.preventDefault(); jumpToSection('b5', 56);"><span>B5 · Review</span><span class="prog-pill" data-sid="b5">0/2</span></a>
+      <a class="nav-link" href="#b6" onclick="event.preventDefault(); jumpToSection('b6', 60);"><span>B6 · De-Escalation</span><span class="prog-pill" data-sid="b6">0/4</span></a>
+      <a class="nav-link" href="#b7" onclick="event.preventDefault(); jumpToSection('b7', 65);"><span>B7 · Bias</span><span class="prog-pill" data-sid="b7">0/4</span></a>
+      <a class="nav-link" href="#b8" onclick="event.preventDefault(); jumpToSection('b8', 72);"><span>B8 · Disabilities</span><span class="prog-pill" data-sid="b8">0/4</span></a>
+      <a class="nav-link" href="#b9" onclick="event.preventDefault(); jumpToSection('b9', 81);"><span>B9 · Scenarios</span><span class="prog-pill" data-sid="b9">0/4</span></a>
+      <a class="nav-link" href="#b10" onclick="event.preventDefault(); jumpToSection('b10', 84);"><span>B10 · Mental Health</span><span class="prog-pill" data-sid="b10">0/4</span></a>
+      <a class="nav-link" href="#b11" onclick="event.preventDefault(); jumpToSection('b11', 87);"><span>B11 · Active Shooter</span><span class="prog-pill" data-sid="b11">0/4</span></a>
+      <a class="nav-link mock-nav-btn" href="#mock-exam" onclick="event.preventDefault(); showView('exam');"><span>Full 42-Q Mock Exam</span><span class="prog-pill">42 Qs</span></a>
+    </aside>
+    <main>
+      <div class="top-controls">
+        <button class="icon-btn" id="ttsPlay" type="button" onclick="ttsStart(0)"><span class="ico">▶</span><span class="ico-lbl">Start</span></button>
+        <button class="icon-btn" id="ttsPause" type="button" onclick="ttsTogglePause()"><span class="ico">⏸</span><span class="ico-lbl">Pause/Resume</span></button>
+        <button class="icon-btn" id="ttsStop" type="button" onclick="ttsStop()"><span class="ico">⏹</span><span class="ico-lbl">Stop</span></button>
+        <span id="ttsStatus" class="tts-status">Load PDF to read current page aloud</span>
+        <div class="config-wrap">
+          <button class="icon-btn" id="configBtn" type="button" onclick="toggleConfigMenu()"><span class="ico">⚙</span><span class="ico-lbl">Config</span></button>
+          <div class="config-menu" id="configMenu">
+            <div class="cfg-row"><label for="ttsRate">Speed: <strong id="ttsRateVal">1.0x</strong></label><input type="range" id="ttsRate" min="0.6" max="1.8" step="0.1" value="1.0" oninput="document.getElementById('ttsRateVal').textContent=Number(this.value).toFixed(1)+'x'"></div>
+            <div class="cfg-row"><label for="ttsVoice">Voice</label><select id="ttsVoice" class="btn"></select></div>
+            <div class="cfg-row"><label for="pdfScale">PDF Zoom: <strong id="pdfScaleVal">1.25x</strong></label><input type="range" id="pdfScale" min="0.8" max="2.0" step="0.15" value="1.25" oninput="setPdfZoom(this.value)"></div>
+            <div class="cfg-actions">
+              <button class="btn" type="button" onclick="showView('quiz');toggleConfigMenu(false);">Section Quiz</button>
+              <button class="btn" type="button" onclick="showView('exam');toggleConfigMenu(false);">42-Q Exam</button>
+              <button class="btn" type="button" onclick="resetAllQuizzes();toggleConfigMenu(false);">Reset Quizzes</button>
+              <button class="btn" type="button" onclick="document.getElementById('pdfFileInput').click();toggleConfigMenu(false);">Open Local PDF</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section id="pdfView">
+        <div class="page-bar">
+          <div class="page-bar-title" id="pdfBarTitle">PDF Page 1 / —</div>
+          <div class="page-bar-actions">
+            <button class="btn" type="button" onclick="changePdfPage(-1)">← Prev</button>
+            <input class="page-input" id="pdfPageInput" type="number" min="1" value="1" onchange="goToPdfPage(Number(this.value))">
+            <button class="btn btn-accent" type="button" onclick="changePdfPage(1)">Next →</button>
+            <button class="btn" type="button" id="openSecQuizBtn" onclick="showView('quiz')">Take Section Test</button>
+          </div>
+        </div>
+        <div class="pdf-stage">
+          <div class="pdf-notice" id="pdfNotice">
+            <span id="pdfStatusText">Attempting to load <code>./power-to-arrest.pdf</code> (or pick your PDF file below).</span>
+            <label class="btn btn-accent" style="cursor:pointer;">Choose PDF File<input id="pdfFileInput" type="file" accept="application/pdf" style="display:none;" onchange="loadLocalPdf(event)"></label>
+          </div>
+          <div class="pdf-page-wrap" id="pdfPageWrap">
+            <canvas id="pdfCanvas"></canvas>
+            <div class="textLayer" id="textLayer"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="q-box" id="sectionQuizView">
+        <div class="q-header">
+          <div><div class="brand">Section Review</div><h3 id="secQuizTitle" style="margin:2px 0 0;">Section A1 Review Questions</h3></div>
+          <div class="q-actions">
+            <button class="btn" type="button" onclick="showView('pdf')">← Back to PDF</button>
+            <button class="btn btn-accent" type="button" onclick="gradeSection(activeSid)">Check Answers</button>
+            <button class="btn" type="button" onclick="resetSection(activeSid)">Clear</button>
+          </div>
+        </div>
+        <div id="secQuizBody"></div>
+      </section>
+
+      <section class="exam-panel" id="examPanel">
+        <div class="q-header">
+          <div><div class="brand">Cumulative Exam Simulator</div><h3 style="margin:2px 0 0;color:var(--accent)">Full 42-Question BSIS Mock Exam (Target: 100%)</h3></div>
+          <div class="q-actions">
+            <button class="btn" type="button" onclick="buildMockExam(true)">Shuffle</button>
+            <button class="btn btn-accent" type="button" onclick="gradeMockExam()">Grade Mock Exam</button>
+            <button class="btn" type="button" onclick="showView('pdf')">← Back to PDF</button>
+          </div>
+        </div>
+        <div id="examSummary" style="margin-bottom:12px;color:var(--muted);font-weight:600;"></div>
+        <div id="examQuestions"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const QUIZ_BANK = {
+      a1: [
+        { q: "1. The primary role of a security officer is to:", opts: ["Enforce the law", "Protect people and property", "Act like a peace officer", "Arrest law breakers"], ans: 1, why: "Security personnel protect specific people and property for their employer." },
+        { q: "2. What is the responsibility of security personnel before an incident or offense has occurred?", opts: ["Detain and punish", "Stay out of sight", "Prevent", "Search and seize"], ans: 2, why: "Prevention is the primary pre-incident duty." },
+        { q: "3. It is against the law for security personnel to:", opts: ["Arrest someone", "Protect property", "Observe and report", "Make someone think they are a police officer"], ans: 3, why: "Impersonating or implying peace officer status is illegal." },
+        { q: "4. During an emergency on the employer's property, a peace officer instructs security personnel to stand out of the way behind a police line. The security personnel must:", opts: ["Refuse, as the security employee's duties are different from those of the peace officer", "Cooperate and follow the lawful orders of the police officer", "Apprehend the persons violating the law on the employer's property"], ans: 1, why: "Cooperate with and follow lawful peace officer orders." },
+        { q: "5. The general public judges a security employee by:", opts: ["Appearance", "Speech", "Attitude", "All of the above"], ans: 3, why: "Appearance, speech, and attitude all shape public trust." }
+      ],
+      a2: [
+        { q: "Misdemeanor arrest: Which condition must exist before you can make a misdemeanor arrest?", opts: ["The suspect must admit to the crime", "The crime must have been committed or attempted in your presence", "Someone told you the suspect did it"], ans: 1, why: "PC § 837 requires presence for a misdemeanor citizen's arrest." },
+        { q: "What should you say to a person you are arresting for burglary?", opts: ["State your intent to arrest", "State the charge, which is suspicion of burglary", "State your authority to make the arrest", "All of the above"], ans: 3, why: "Communicate intent, charge, and authority." },
+        { q: "If you are struggling to get a suspect under control and there are bystanders, what can you do?", opts: ["Ask the bystanders to help you", "Demand that the bystanders help you", "Demand the bystanders call the police", "None of the above"], ans: 0, why: "You may ask bystanders for help—never demand it." },
+        { q: "According to the text, you should:", opts: ["Search all suspects immediately", "Not search a suspect unless you have reason to believe they have a weapon", "Only search persons suspected of major crimes", "Only search persons with a police record"], ans: 1, why: "Weapons frisks require reasonable cause of physical danger (PC § 846)." },
+        { q: "It would be lawful to hold a suspect for two hours so your supervisor could question them before calling police.", opts: ["True", "False"], ans: 1, why: "Notify police without unreasonable delay." }
+      ],
+      b1: [
+        { q: "1. If a security guard is charged with making a false arrest, what type of liability is incurred?", opts: ["Civil liability", "Criminal liability", "Both"], ans: 2, why: "False arrest can trigger both civil and criminal liability." },
+        { q: "2. What type of liability refers to the right a party has to initiate a lawsuit for financial damages?", opts: ["Civil liability", "Criminal liability"], ans: 0, why: "Civil liability involves lawsuits for damages." },
+        { q: "3. The standard to determine 'reasonable force' is based on:", opts: ["How many people agree with your version", "All facts confronting the individual at the time the incident occurred", "Video footage captured on surveillance cameras", "The threat of something happening in the future"], ans: 1, why: "Objective reasonableness is judged on scene without hindsight." }
+      ],
+      b2: [
+        { q: "4. An imminent threat is defined as:", opts: ["Suspicion an individual is capable of harm", "Fear that something dangerous may happen tomorrow", "Fear that dangerous actions may occur at any instant", "Assumption the subject will escalate"], ans: 2, why: "Imminent means immediate/present danger." },
+        { q: "5. Which circumstances should be considered before using force?", opts: ["Size and physical strength", "Availability of support/back-up", "Number of subjects", "Intoxication or mental illness", "All of the above"], ans: 4, why: "All listed factors inform reasonableness." },
+        { q: "6. Professional presence, appearance, and verbal commands are considered a force option.", opts: ["True", "False"], ans: 0, why: "Baseline non-deadly force option." },
+        { q: "7. Appropriate force option for a passive but non-compliant subject:", opts: ["Taser or pepper spray", "Additional commands and communication techniques", "Physical strength for a takedown", "Firearm"], ans: 1, why: "Escalate proportionally." },
+        { q: "8. Use of force is always justified to protect property and persons.", opts: ["True", "False"], ans: 1, why: "Force must still be objectively reasonable and lawful." }
+      ],
+      b3: [
+        { q: "9. A security guard must break up a fight across the street from guarded property.", opts: ["True", "False"], ans: 1, why: "Stay within post/contract boundaries; observe and report." },
+        { q: "10. If you cannot prevent an incident, you should:", opts: ["Observe it carefully", "Pretend you do not see it", "Report it immediately to law enforcement and/or supervisor", "Both A and C"], ans: 3, why: "Observe carefully and report immediately." },
+        { q: "11. Actions based on poor judgment have zero consequences for you and your employer.", opts: ["True", "False"], ans: 1, why: "Legal and employment consequences apply." },
+        { q: "12. Can security personnel be held liable for failure to intercede?", opts: ["True", "False"], ans: 1, why: "Non-sworn guards are not sworn peace officers." }
+      ],
+      b4: [
+        { q: "13. Physical contact with no injury does not need to be reported to a supervisor.", opts: ["True", "False"], ans: 1, why: "Always report physical contact." },
+        { q: "14. Penalty for failing to report a physical altercation to BSIS in time:", opts: ["License suspension", "License revocation", "Fine up to $5,000", "All of the above"], ans: 3, why: "All apply under BPC § 7583.2." },
+        { q: "15. Business days to submit a written BSIS report after a qualifying altercation:", opts: ["7", "14", "21", "30"], ans: 0, why: "7 business days (BPC § 7583.2(f))." },
+        { q: "16. The written BSIS report must include:", opts: ["Description of injuries/damages", "Identity of all participants", "Whether a police report was filed", "All of the above"], ans: 3, why: "All elements are required." }
+      ],
+      b5: [
+        { q: "17. When considering an appropriate force option, what must you consider?", opts: ["Just the size of the individual", "Whether witnesses are present", "The totality of the circumstances involved", "Distance only"], ans: 2, why: "Totality of circumstances governs." },
+        { q: "18. Reasonable force is what?", opts: ["Whatever gets the job done", "Not excessive and appropriate in protecting oneself or property", "Whatever boss/client authorizes", "None of the above"], ans: 1, why: "Proportional and non-excessive." }
+      ],
+      b6: [
+        { q: "19. NOT a benefit of practicing de-escalation:", opts: ["Positive impact on public trust", "Reduced danger to security personnel", "Positive impact on individual wellness", "Is used by those who lack courage"], ans: 3, why: "Myth—de-escalation is a core skill." },
+        { q: "20. What is NOT part of assessing a situation?", opts: ["Threat/risk to others", "Whether the company is going to lose money", "Need for immediate response", "Presence of imminent threat"], ans: 1, why: "Safety assessment comes first." },
+        { q: "21. Document de-escalation techniques attempted or utilized in incident reports.", opts: ["True", "False"], ans: 0, why: "Include exact words spoken and actions." },
+        { q: "22. Four concepts: self-control, effective communication, scene assessment/management, force options.", opts: ["True", "False"], ans: 0, why: "Matches Section B-6." }
+      ],
+      b7: [
+        { q: "23. Unconscious thoughts and feelings are an example of:", opts: ["Perceptions", "Implicit bias", "Explicit bias", "Discrimination"], ans: 1, why: "Implicit bias operates outside awareness." },
+        { q: "24. Good technique when speaking with someone who speaks limited English:", opts: ["Allow enough time for a response", "Speak loudly", "Use technical terms", "Address translator only"], ans: 0, why: "Patience and normal volume aid comprehension." },
+        { q: "25. Nonverbal actions impacting cross-cultural communication:", opts: ["Facial expressions", "Eye contact", "Gestures", "All of the above"], ans: 3, why: "All vary across cultures." },
+        { q: "26. NOT an aspect of active listening:", opts: ["Considering context", "Assuming you heard everything right the first time", "Rephrasing what was said", "Open-mindedness"], ans: 1, why: "Verify comprehension." }
+      ],
+      b8: [
+        { q: "27. Security personnel determine whether an individual is protected under the ADA.", opts: ["True", "False"], ans: 1, why: "Never diagnose or determine ADA status on scene." },
+        { q: "28. When interacting with someone using a mobility device:", opts: ["Forcefully remove it", "Treat it as an extension of the person for safety zone/frisk", "Judge whether it is necessary", "None of the above"], ans: 1, why: "Account for reach and concealment." },
+        { q: "29. Communicating with a deaf or hard-of-hearing person:", opts: ["Providing pen and paper", "Assuming lip-reading", "Speaking loudly into their ear", "All of the above"], ans: 0, why: "Writing is most common and reliable." },
+        { q: "30. Hallucinations can be a symptom of:", opts: ["Mental illness", "Substance abuse", "Both A and B"], ans: 2, why: "Both can cause hallucinations." }
+      ],
+      b9: [
+        { q: "31. Self-control is one of a security personnel's greatest:", opts: ["Weaknesses", "Assets", "Protection", "Awareness level"], ans: 1, why: "Composure protects judgment." },
+        { q: "32. Two major emotional factors to maintain self-control:", opts: ["Fear and Anger", "Fear and Self-Control", "Anger and Anxiety", "Distress and Excitement"], ans: 0, why: "Matches Section B-9." },
+        { q: "33. Generate voluntary compliance without resorting to:", opts: ["Anger", "Arrest", "Physical Force", "Confrontation"], ans: 2, why: "Avoid unnecessary force." },
+        { q: "34. Key principle in maintaining public trust is ensuring force is:", opts: ["Reasonable", "Unreasonable", "Accurate", "Justifiable"], ans: 0, why: "Reasonableness supports legitimacy." }
+      ],
+      b10: [
+        { q: "35. Basic philosophy is humane, compassionate, and:", opts: ["Aggressive", "Supportive", "Kind", "Admirable"], ans: 1, why: "Matches Section B-10." },
+        { q: "36. Mental illness can substantially diminish coping capacity.", opts: ["True", "False"], ans: 0, why: "True." },
+        { q: "37. Security personnel should attempt to diagnose mental illness.", opts: ["True", "False"], ans: 1, why: "Never diagnose." },
+        { q: "38. Individuals in crisis can shift quickly from calm to extremely:", opts: ["Excited", "Quiet", "Anxious", "Agitated"], ans: 3, why: "Watch for rapid agitation." }
+      ],
+      b11: [
+        { q: "39. First action in an active shooter situation is disarming the shooter.", opts: ["True", "False"], ans: 1, why: "Use Run, Hide, Fight and protect your own life." },
+        { q: "40. If able to call 911, what information should you provide?", opts: ["Shooter location", "Driving directions", "Physical description", "Both A and C"], ans: 3, why: "Actionable scene details." },
+        { q: "41. Security personnel are responsible for:", opts: ["Evacuating all public", "Taking down shooter", "Protecting their own lives"], ans: 2, why: "Matches Section B-11." },
+        { q: "42. Appropriate order of safety options:", opts: ["Confront, Fight, Run", "Run, Hide, Fight", "Hide, Attack, Run"], ans: 1, why: "Run, Hide, Fight." }
+      ]
+    };
+
+    const DEFAULT_PDF_URL = "./power-to-arrest.pdf";
+    const STORE = "bsis_github_pdf_scores_v1";
+    let scores = (() => { try { return JSON.parse(localStorage.getItem(STORE) || "{}"); } catch(e) { return {}; } })();
+    let pdfDoc = null, currentPage = 1, pdfScale = 1.25, activeSid = "a1", mockItems = [];
+    let pageSpans = [], cancelled = false, voices = [];
+
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    }
+
+    const saveScores = () => { try { localStorage.setItem(STORE, JSON.stringify(scores)); } catch(e) {} };
+
+    function toggleConfigMenu(force) {
+      const m = document.getElementById("configMenu");
+      if (!m) return;
+      const next = typeof force === "boolean" ? force : !m.classList.contains("open");
+      m.classList.toggle("open", next);
+    }
+    document.addEventListener("click", e => {
+      const w = document.querySelector(".config-wrap");
+      if (w && !w.contains(e.target)) toggleConfigMenu(false);
+    });
+
+    function showView(view) {
+      document.getElementById("pdfView").style.display = view === "pdf" ? "block" : "none";
+      document.getElementById("sectionQuizView").classList.toggle("open", view === "quiz");
+      document.getElementById("examPanel").classList.toggle("open", view === "exam");
+      if (view === "quiz") renderSectionQuiz(activeSid);
+      if (view === "exam" && !mockItems.length) buildMockExam(false);
+      if (view !== "pdf") ttsStop();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function jumpToSection(sid, pageNum) {
+      activeSid = sid;
+      document.querySelectorAll("aside .nav-link").forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + sid));
+      const btn = document.getElementById("openSecQuizBtn");
+      if (btn) btn.textContent = "Take " + sid.toUpperCase() + " Test";
+      showView("pdf");
+      if (pdfDoc) goToPdfPage(pageNum);
+    }
+
+    async function loadPdfFromUrl(url) {
+      const status = document.getElementById("pdfStatusText");
+      try {
+        if (!window.pdfjsLib) throw new Error("PDF.js failed to load.");
+        status.textContent = "Loading " + url + "...";
+        pdfDoc = await pdfjsLib.getDocument(url).promise;
+        status.textContent = "Loaded " + url + " (" + pdfDoc.numPages + " pages). Double-click any word on the page to start reading.";
+        document.getElementById("pdfPageInput").max = String(pdfDoc.numPages);
+        renderPdfPage(Math.min(currentPage, pdfDoc.numPages));
+      } catch (err) {
+        status.innerHTML = "Could not auto-load <code>./power-to-arrest.pdf</code> yet. Upload it next to <code>index.html</code> on GitHub Pages, or click <strong>Choose PDF File</strong>.";
+      }
+    }
+
+    function loadLocalPdf(ev) {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async function() {
+        try {
+          const typed = new Uint8Array(this.result);
+          pdfDoc = await pdfjsLib.getDocument({ data: typed }).promise;
+          document.getElementById("pdfStatusText").textContent = "Loaded " + file.name + " (" + pdfDoc.numPages + " pages).";
+          document.getElementById("pdfPageInput").max = String(pdfDoc.numPages);
+          currentPage = 1;
+          renderPdfPage(1);
+        } catch (e) {
+          document.getElementById("pdfStatusText").textContent = "Could not open PDF: " + e.message;
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    async function renderPdfPage(num) {
+      if (!pdfDoc) return;
+      ttsStop();
+      currentPage = Math.max(1, Math.min(num, pdfDoc.numPages));
+      document.getElementById("pdfPageInput").value = String(currentPage);
+      document.getElementById("pdfBarTitle").textContent = "PDF Page " + currentPage + " / " + pdfDoc.numPages;
+
+      const page = await pdfDoc.getPage(currentPage);
+      const viewport = page.getViewport({ scale: pdfScale });
+      const canvas = document.getElementById("pdfCanvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = viewport.width;
+      canvas.height = viewport.height;
+
+      const wrap = document.getElementById("pdfPageWrap");
+      wrap.style.width = viewport.width + "px";
+      wrap.style.height = viewport.height + "px";
+
+      await page.render({ canvasContext: ctx, viewport }).promise;
+
+      const textLayer = document.getElementById("textLayer");
+      textLayer.innerHTML = "";
+      pageSpans = [];
+      const textContent = await page.getTextContent();
+      textContent.items.forEach(item => {
+        const tx = pdfjsLib.Util.transform(viewport.transform, item.transform);
+        const fontHeight = Math.hypot(tx[2], tx[3]);
+        const span = document.createElement("span");
+        span.textContent = item.str;
+        span.style.left = tx[4] + "px";
+        span.style.top = (tx[5] - fontHeight) + "px";
+        span.style.fontSize = Math.max(8, fontHeight) + "px";
+        const idx = pageSpans.length;
+        span.addEventListener("dblclick", e => { e.stopPropagation(); ttsStart(idx); });
+        pageSpans.push(span);
+        textLayer.appendChild(span);
+      });
+      document.getElementById("ttsStatus").textContent = "Page " + currentPage + " ready (" + pageSpans.length + " text runs)";
+    }
+
+    function changePdfPage(delta) { if (pdfDoc) renderPdfPage(currentPage + delta); }
+    function goToPdfPage(n) { if (pdfDoc && Number.isFinite(n)) renderPdfPage(n); }
+    function setPdfZoom(val) {
+      pdfScale = parseFloat(val) || 1.25;
+      document.getElementById("pdfScaleVal").textContent = pdfScale.toFixed(2) + "x";
+      if (pdfDoc) renderPdfPage(currentPage);
+    }
+
+    // TTS Engine scoped strictly to current PDF page text layer
+    const synth = window.speechSynthesis;
+    function loadVoices() {
+      if (!synth) return;
+      voices = synth.getVoices().filter(v => v.lang.toLowerCase().startsWith("en"));
+      const sel = document.getElementById("ttsVoice");
+      if (!sel) return;
+      sel.innerHTML = "";
+      voices.forEach((v, i) => {
+        const o = document.createElement("option");
+        o.value = i;
+        o.textContent = v.name.slice(0, 26);
+        sel.appendChild(o);
+      });
+    }
+    if (synth) { loadVoices(); if (synth.onvoiceschanged !== undefined) synth.onvoiceschanged = loadVoices; }
+
+    function clearActive() { pageSpans.forEach(s => s.classList.remove("tts-active")); }
+    function ttsStop() {
+      cancelled = true;
+      if (synth) synth.cancel();
+      clearActive();
+      const st = document.getElementById("ttsStatus");
+      if (st) st.textContent = "Stopped";
+    }
+    function ttsTogglePause() {
+      if (!synth) return;
+      const st = document.getElementById("ttsStatus");
+      if (synth.paused) { synth.resume(); st.textContent = "Resumed"; }
+      else if (synth.speaking) { synth.pause(); st.textContent = "Paused"; }
+    }
+    function ttsStart(startIdx = 0) {
+      if (!synth || !pageSpans.length) return;
+      cancelled = false;
+      synth.cancel();
+      clearActive();
+
+      const offsets = [];
+      let text = "";
+      for (let i = Math.max(0, startIdx); i < pageSpans.length; i++) {
+        const s = (pageSpans[i].textContent || "").trim();
+        if (!s) continue;
+        offsets.push({ s: text.length, e: text.length + s.length, el: pageSpans[i], i });
+        text += s + (/[.!?…:;]$/.test(s) ? " " : " ");
+      }
+      if (!text.trim()) return;
+      const u = new SpeechSynthesisUtterance(text);
+      u.rate = parseFloat(document.getElementById("ttsRate").value) || 1.0;
+      const vi = document.getElementById("ttsVoice").value;
+      if (voices[vi]) u.voice = voices[vi];
+      u.onboundary = ev => {
+        if (cancelled) return;
+        const m = offsets.find(o => ev.charIndex >= o.s && ev.charIndex <= o.e) || offsets.find(o => ev.charIndex < o.e);
+        if (m) {
+          clearActive();
+          m.el.classList.add("tts-active");
+          document.getElementById("ttsStatus").textContent = "Reading page " + currentPage + " (" + (m.i + 1) + "/" + pageSpans.length + ")";
+        }
+      };
+      u.onend = () => {
+        clearActive();
+        if (!cancelled) document.getElementById("ttsStatus").textContent = "Finished page " + currentPage;
+      };
+      synth.speak(u);
+    }
+
+    // Section quizzes & 42-Q Mock Exam
+    function renderSectionQuiz(sid) {
+      const items = QUIZ_BANK[sid] || [], saved = scores[sid];
+      document.getElementById("secQuizTitle").textContent = "Section " + sid.toUpperCase() + " Review Questions" + (saved ? " — " + saved.ok + "/" + saved.total + " (" + saved.pct + "%)" : "");
+      document.getElementById("secQuizBody").innerHTML = items.map((it, i) =>
+        `<div class="q-card"><div class="q-prompt">${it.q}</div>` +
+        it.opts.map((o, oi) => `<label class="q-opt"><input type="radio" name="${sid}_q${i}" value="${oi}"> ${o}</label>`).join("") +
+        `<div class="q-fb" id="fb-${sid}-${i}"></div></div>`
+      ).join("");
+    }
+    function gradeSection(sid) {
+      const items = QUIZ_BANK[sid] || []; let ok = 0;
+      items.forEach((it, i) => {
+        const sel = document.querySelector(`input[name="${sid}_q${i}"]:checked`), fb = document.getElementById(`fb-${sid}-${i}`);
+        if (!sel) { fb.className = "q-fb bad"; fb.textContent = "Pick an answer first."; return; }
+        if (Number(sel.value) === it.ans) { ok++; fb.className = "q-fb ok"; fb.textContent = "Correct — " + it.why; }
+        else { fb.className = "q-fb bad"; fb.textContent = "Incorrect (Answer: " + it.opts[it.ans] + ") — " + it.why; }
+      });
+      scores[sid] = { ok, total: items.length, pct: Math.round((ok / items.length) * 100) };
+      saveScores(); updateNavBadges();
+    }
+    function resetSection(sid) { delete scores[sid]; saveScores(); renderSectionQuiz(sid); updateNavBadges(); }
+    function resetAllQuizzes() { scores = {}; saveScores(); renderSectionQuiz(activeSid); updateNavBadges(); }
+    function updateNavBadges() {
+      const sids = Object.keys(QUIZ_BANK); let graded = 0, okSum = 0, totSum = 0, allQ = 0;
+      sids.forEach(s => allQ += (QUIZ_BANK[s] || []).length);
+      document.querySelectorAll("aside .prog-pill[data-sid]").forEach(pill => {
+        const sid = pill.dataset.sid, items = QUIZ_BANK[sid] || [], sc = scores[sid];
+        if (sc && typeof sc.ok === "number") {
+          graded++; okSum += sc.ok; totSum += sc.total;
+          pill.textContent = sc.ok + "/" + sc.total;
+          pill.className = "prog-pill" + (sc.ok === sc.total ? " pass" : "");
+        } else {
+          pill.textContent = "0/" + items.length; pill.className = "prog-pill";
+        }
+      });
+      document.getElementById("overallProgress").innerHTML = totSum
+        ? `<span>${graded}/${sids.length} quizzes</span><strong>${okSum}/${totSum} (${Math.round((okSum/totSum)*100)}%)</strong>`
+        : `<span>0/${sids.length} quizzes</span><strong>0/${allQ} Qs</strong>`;
+    }
+    function buildMockExam(shuffle) {
+      mockItems = [];
+      Object.keys(QUIZ_BANK).forEach(sid => QUIZ_BANK[sid].forEach((it, i) => mockItems.push({ sid, i, ...it })));
+      if (shuffle) for (let i = mockItems.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [mockItems[i], mockItems[j]] = [mockItems[j], mockItems[i]]; }
+      document.getElementById("examQuestions").innerHTML = mockItems.map((it, idx) =>
+        `<div class="q-card"><div class="q-prompt"><span class="prog-pill" style="margin-right:8px;">${it.sid.toUpperCase()}</span>${idx + 1}. ${it.q}</div>` +
+        it.opts.map((o, oi) => `<label class="q-opt"><input type="radio" name="mock_${idx}" value="${oi}"> ${o}</label>`).join("") +
+        `<div class="q-fb" id="mock-fb-${idx}"></div></div>`
+      ).join("");
+      document.getElementById("examSummary").textContent = mockItems.length + " questions ready.";
+    }
+    function gradeMockExam() {
+      let ok = 0;
+      mockItems.forEach((it, idx) => {
+        const sel = document.querySelector(`input[name="mock_${idx}"]:checked`), fb = document.getElementById(`mock-fb-${idx}`);
+        if (!sel) { fb.className = "q-fb bad"; fb.textContent = "Unanswered."; return; }
+        if (Number(sel.value) === it.ans) { ok++; fb.className = "q-fb ok"; fb.textContent = "Correct — " + it.why; }
+        else { fb.className = "q-fb bad"; fb.textContent = "Incorrect (Answer: " + it.opts[it.ans] + ") — " + it.why; }
+      });
+      document.getElementById("examSummary").textContent = "Mock Exam Score: " + ok + "/" + mockItems.length + " (" + Math.round((ok / mockItems.length) * 100) + "%)";
+    }
+
+    updateNavBadges();
+    loadPdfFromUrl(DEFAULT_PDF_URL);
+  </script>
+</body>
+</html>
